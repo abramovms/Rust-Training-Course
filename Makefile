@@ -6,7 +6,7 @@ help:
 
 # Tasks list to enable and not to have merge conflicts
 # just uncomment when task is done and ready to be checked
-TASKS_TO_ANALYZE =
+TASKS_TO_ANALYZE = c4_structs_methods_enums_pattern_matching
 # ---------------------
 # TASKS_TO_ANALYZE += c1_common_concepts
 # ---------------------
