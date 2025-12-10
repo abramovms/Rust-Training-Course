@@ -10,7 +10,19 @@ use std::collections::{HashMap, HashSet};
 // element in the array. If the array has fewer than 2 elements, return `None`.
 
 pub fn second_largest(vec: &[i32]) -> Option<i32> {
-    !unimplemented!()
+    if vec.len() < 2 {
+        return None;
+    }
+    
+    let mut sorted = vec.to_vec();
+    sorted.sort_unstable();
+    sorted.dedup();
+    
+    if sorted.len() < 2 {
+        None
+    } else {
+        Some(sorted[sorted.len() - 2])
+    }
 }
 
 // ----- 2 --------------------------------------
@@ -20,7 +32,42 @@ pub fn second_largest(vec: &[i32]) -> Option<i32> {
 // For the simplicity, assume that there is only one longest increasing subsequence.
 
 pub fn longest_increasing_subsequence(init_sequence: &[i32]) -> Vec<i32> {
-    !unimplemented!()
+    if init_sequence.is_empty() {
+        return Vec::new();
+    }
+
+    let n = init_sequence.len();
+    let mut dp = vec![1; n];
+    let mut parrent = vec![None; n];
+
+    for i in 1..n {
+        for j in 0..i {
+            if init_sequence[i] > init_sequence[j] && dp[i] < dp[j] + 1 {
+                dp[i] = dp[j] + 1;
+                parrent[i] = Some(j);
+            }
+        }
+    }
+
+    let mut max_length = dp[0];
+    let mut max_index = 0;
+    for i in 1..n {
+        if dp[i] > max_length {
+            max_length = dp[i];
+            max_index = i;
+        }
+    }
+
+    let mut res = Vec::new();
+    let mut current = Some(max_index);
+
+    while let Some(idx) = current {
+        res.push(init_sequence[idx]);
+        current = parrent[idx];
+    }
+
+    res.reverse();
+    res
 }
 
 // STRINGS
@@ -31,7 +78,11 @@ pub fn longest_increasing_subsequence(init_sequence: &[i32]) -> Vec<i32> {
 // sentence but does not reverse the characters inside each word.
 
 pub fn reverse_words(sentence: &str) -> String {
-    !unimplemented!()
+    sentence
+        .split_whitespace()
+        .rev()
+        .collect::<Vec<&str>>()
+        .join(" ")
 }
 
 // ----- 4 --------------------------------------
@@ -42,7 +93,22 @@ pub fn reverse_words(sentence: &str) -> String {
 //   "пРеВеД МеДвЕд -> Превед Медвед"
 
 pub fn normalize_and_capitalize(sentence: &str) -> String {
-    !unimplemented!()
+    let words: Vec<&str> = sentence.split_whitespace().collect();
+    let mut result = Vec::new();
+    
+    for word in words {
+        let mut capitalized = String::new();
+        for (i, ch) in word.chars().enumerate() {
+            if i == 0 {
+                capitalized.push_str(&ch.to_uppercase().to_string());
+            } else {
+                capitalized.push_str(&ch.to_lowercase().to_string());
+            }
+        }
+        result.push(capitalized);
+    }
+    
+    result.join(" ")
 }
 
 // HASH SET
@@ -53,7 +119,8 @@ pub fn normalize_and_capitalize(sentence: &str) -> String {
 // characters (ignoring case), and false otherwise.
 
 pub fn unique_chars(s: &str) -> bool {
-    !unimplemented!()
+    let chars: Vec<_> = s.to_lowercase().chars().collect();
+    chars.len() == chars.iter().collect::<HashSet<_>>().len()
 }
 
 // HASH MAP
@@ -65,5 +132,16 @@ pub fn unique_chars(s: &str) -> bool {
 // vector, return all of them.
 
 pub fn top_k_frequent(nums: Vec<i32>, k: usize) -> Vec<i32> {
-    !unimplemented!()
+    let mut frequency = HashMap::new();
+    for num in nums {
+        *frequency.entry(num).or_insert(0) += 1;
+    }
+    
+    let mut vec: Vec<(i32, i32)> = frequency.into_iter().collect();
+    vec.sort_by(|a, b| b.1.cmp(&a.1));
+    
+    vec.into_iter()
+        .take(k)
+        .map(|(num, _)| num)
+        .collect()
 }
